@@ -7,12 +7,18 @@ servers:
   - url: https://api.yourapp.com/v1
     description: Production Server
 tags:
+  - name: Users & Auth
+    description: User management and authentication.
+  - name: Teams
+    description: Operations for managing teams and team members.
   - name: Projects
     description: Operations related to projects and project members.
   - name: Tasks
     description: Operations for managing tasks within projects.
-  - name: Users & Auth
-    description: User management and authentication.
+  - name: Comments
+    description: Endpoints for project and task comments.
+  - name: Files & Attachments
+    description: Endpoints for file uploads and task attachments.
   - name: Roles
     description: Operations for user roles.
 
@@ -48,6 +54,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseUserList"
+    post:
+      tags:
+        - Users & Auth
+      summary: Create a new user
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: The user was successfully created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleUser"
 
   /users/{userId}:
     get:
@@ -75,6 +100,179 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseError"
+    put:
+      tags:
+        - Users & Auth
+      summary: Update an existing user
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: The user was successfully updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleUser"
+        "404":
+          description: User not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+    delete:
+      tags:
+        - Users & Auth
+      summary: Delete a user
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The user was successfully deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSuccess"
+        "404":
+          description: User not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+
+  # ---------------- TEAMS ----------------
+  /teams:
+    get:
+      tags:
+        - Teams
+      summary: List all teams (Paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: A paginated list of teams.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseTeamList"
+    post:
+      tags:
+        - Teams
+      summary: Create a new team
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTeamRequest"
+      responses:
+        "201":
+          description: Team created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleTeam"
+
+  /teams/{teamId}:
+    get:
+      tags:
+        - Teams
+      summary: Get a team by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: teamId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Team data retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleTeam"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Teams
+      summary: Update a team
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: teamId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTeamRequest"
+      responses:
+        "200":
+          description: Team updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleTeam"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Teams
+      summary: Delete a team
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: teamId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Team deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSuccess"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   # ---------------- ROLES ----------------
   /roles:
@@ -174,11 +372,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiResponseSingleProject"
         "404":
-          description: Project not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseError"
+          $ref: "#/components/responses/NotFound"
     put:
       tags:
         - Projects
@@ -205,11 +399,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiResponseSingleProject"
         "404":
-          description: Project not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseError"
+          $ref: "#/components/responses/NotFound"
     delete:
       tags:
         - Projects
@@ -230,11 +420,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiResponseSuccess"
         "404":
-          description: Project not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseError"
+          $ref: "#/components/responses/NotFound"
 
   # ---------------- PROJECT MEMBERS ----------------
   /projects/{projectId}/members:
@@ -290,9 +476,6 @@ paths:
               properties:
                 UserID:
                   type: integer
-                RoleInProject:
-                  type: string
-                  example: "Developer"
       responses:
         "201":
           description: Member added successfully.
@@ -300,6 +483,34 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseSuccess"
+
+  /projects/{projectId}/members/{userId}:
+    delete:
+      tags:
+        - Projects
+      summary: Remove a member from a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Member removed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSuccess"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   # ---------------- TASKS ----------------
   /tasks:
@@ -380,11 +591,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiResponseSingleTask"
         "404":
-          description: Task not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseError"
+          $ref: "#/components/responses/NotFound"
     put:
       tags:
         - Tasks
@@ -411,11 +618,188 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiResponseSingleTask"
         "404":
-          description: Task not found.
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Tasks
+      summary: Delete a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task deleted successfully.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ApiResponseError"
+                $ref: "#/components/schemas/ApiResponseSuccess"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ---------------- COMMENTS ----------------
+  /projects/{projectId}/comments:
+    get:
+      tags:
+        - Comments
+      summary: List comments for a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: A paginated list of project comments.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseCommentList"
+  /tasks/{taskId}/comments:
+    get:
+      tags:
+        - Comments
+      summary: List comments for a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: A paginated list of task comments.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseCommentList"
+    post:
+      tags:
+        - Comments
+      summary: Add a comment to a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommentRequest"
+      responses:
+        "201":
+          description: Comment added successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleComment"
+
+  # ---------------- FILES & ATTACHMENTS ----------------
+  /files/upload:
+    post:
+      tags:
+        - Files & Attachments
+      summary: Upload a file
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: File uploaded successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleFile"
+  /tasks/{taskId}/attachments:
+    get:
+      tags:
+        - Files & Attachments
+      summary: List attachments for a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: A list of task attachments.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseTaskAttachmentList"
+    post:
+      tags:
+        - Files & Attachments
+      summary: Attach a file to a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                FileID:
+                  type: integer
+      responses:
+        "201":
+          description: File attached successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSuccess"
 
 # =================================================================
 # Components (Reusable Schemas)
@@ -428,6 +812,15 @@ components:
       scheme: bearer
       bearerFormat: JWT
 
+  # ---------------- RESPONSES ----------------
+  responses:
+    NotFound:
+      description: The specified resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiResponseError"
+
   # ---------------- SCHEMAS ----------------
   schemas:
     # --------- BASE MODELS ---------
@@ -438,12 +831,21 @@ components:
           type: integer
         RoleID:
           type: integer
+        TeamID:
+          type: integer
         FullName:
           type: string
         Email:
           type: string
           format: email
         Mobile:
+          type: string
+    Team:
+      type: object
+      properties:
+        TeamID:
+          type: integer
+        TeamName:
           type: string
     Role:
       type: object
@@ -472,12 +874,12 @@ components:
     ProjectMember:
       type: object
       properties:
+        ProjectMemberID:
+          type: integer
         UserID:
           type: integer
         ProjectID:
           type: integer
-        RoleInProject:
-          type: string
     Task:
       type: object
       properties:
@@ -495,6 +897,8 @@ components:
         Priority:
           type: string
           example: "High"
+        OwnerUserID:
+          type: integer
         AssignedToUserID:
           type: integer
         CreatedByUserID:
@@ -508,74 +912,119 @@ components:
         ParentTaskID:
           type: integer
           nullable: true
+    Comment:
+      type: object
+      properties:
+        CommentID:
+          type: integer
+        TaskID:
+          type: integer
+          nullable: true
+        ProjectID:
+          type: integer
+          nullable: true
+        UserID:
+          type: integer
+        Body:
+          type: string
+        CreatedAt:
+          type: string
+          format: date-time
+    File:
+      type: object
+      properties:
+        FileID:
+          type: integer
+        StoragePath:
+          type: string
+        FileName:
+          type: string
+        MimeType:
+          type: string
+        SizeBytes:
+          type: integer
+        UploadedByUserID:
+          type: integer
+        UploadedAt:
+          type: string
+          format: date-time
+    TaskAttachment:
+      type: object
+      properties:
+        TaskID:
+          type: integer
+        FileID:
+          type: integer
+        AttachedAt:
+          type: string
+          format: date-time
 
     # --------- REQUEST BODIES ---------
+    CreateUserRequest:
+      type: object
+      properties:
+        RoleID: { type: integer }
+        TeamID: { type: integer }
+        FullName: { type: string }
+        Email: { type: string, format: email }
+        Password: { type: string, format: password }
+        Mobile: { type: string }
+    UpdateUserRequest:
+      type: object
+      properties:
+        RoleID: { type: integer }
+        TeamID: { type: integer }
+        FullName: { type: string }
+        Email: { type: string, format: email }
+        Mobile: { type: string }
+    CreateTeamRequest:
+      type: object
+      properties:
+        TeamName: { type: string }
+    UpdateTeamRequest:
+      type: object
+      properties:
+        TeamName: { type: string }
     CreateProjectRequest:
       type: object
       properties:
-        ProjectName:
-          type: string
-        Description:
-          type: string
-        StartDate:
-          type: string
-          format: date-time
-        EndDate:
-          type: string
-          format: date-time
+        ProjectName: { type: string }
+        Description: { type: string }
+        StartDate: { type: string, format: date-time }
+        EndDate: { type: string, format: date-time }
     UpdateProjectRequest:
       type: object
       properties:
-        ProjectName:
-          type: string
-        Description:
-          type: string
-        StartDate:
-          type: string
-          format: date-time
-        EndDate:
-          type: string
-          format: date-time
+        ProjectName: { type: string }
+        Description: { type: string }
+        StartDate: { type: string, format: date-time }
+        EndDate: { type: string, format: date-time }
     CreateTaskRequest:
       type: object
       properties:
-        ProjectID:
-          type: integer
-        Title:
-          type: string
-        Description:
-          type: string
-        Status:
-          type: string
-        Priority:
-          type: string
-        AssignedToUserID:
-          type: integer
-        DueDate:
-          type: string
-          format: date-time
-        ParentTaskID:
-          type: integer
-          nullable: true
+        ProjectID: { type: integer }
+        Title: { type: string }
+        Description: { type: string }
+        Status: { type: string }
+        Priority: { type: string }
+        AssignedToUserID: { type: integer }
+        DueDate: { type: string, format: date-time }
+        ParentTaskID: { type: integer, nullable: true }
     UpdateTaskRequest:
       type: object
       properties:
-        Title:
+        Title: { type: string }
+        Description: { type: string }
+        Status: { type: string }
+        Priority: { type: string }
+        AssignedToUserID: { type: integer }
+        DueDate: { type: string, format: date-time }
+        ParentTaskID: { type: integer, nullable: true }
+    CreateCommentRequest:
+      type: object
+      properties:
+        Body:
           type: string
-        Description:
-          type: string
-        Status:
-          type: string
-        Priority:
-          type: string
-        AssignedToUserID:
-          type: integer
-        DueDate:
-          type: string
-          format: date-time
-        ParentTaskID:
-          type: integer
-          nullable: true
 
     # --------- COMMON RESPONSE WRAPPER ---------
     ApiResponseBase:
@@ -588,37 +1037,25 @@ components:
           description: The HTTP status code of the response.
         message:
           type: string
-          description: For success, this is empty. For errors, it contains a description.
+          description: A success or error message.
     ApiResponseError:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
         - type: object
           properties:
-            success:
-              example: false
-            code:
-              example: 404
-            message:
-              example: "The requested resource was not found."
-            data:
-              type: object
-              nullable: true
-              example: null
+            success: { example: false }
+            code: { example: 404 }
+            message: { example: "The requested resource was not found." }
+            data: { type: object, nullable: true, example: null }
     ApiResponseSuccess:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
         - type: object
           properties:
-            success:
-              example: true
-            code:
-              example: 200
-            message:
-              example: ""
-            data:
-              type: object
-              nullable: true
-              example: null
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data: { type: object, nullable: true, example: null }
 
     # --------- PAGINATION SCHEMAS ---------
     PaginationBase:
@@ -645,6 +1082,15 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/User"
+    PaginatedTeamsData:
+      allOf:
+        - $ref: "#/components/schemas/PaginationBase"
+        - type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/Team"
     PaginatedRolesData:
       allOf:
         - $ref: "#/components/schemas/PaginationBase"
@@ -681,6 +1127,15 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/Task"
+    PaginatedCommentsData:
+      allOf:
+        - $ref: "#/components/schemas/PaginationBase"
+        - type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/Comment"
 
     # --------- WRAPPED RESPONSE BODIES ---------
     ApiResponseSingleUser:
@@ -689,20 +1144,29 @@ components:
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
-            data:
-              $ref: "#/components/schemas/User"
+            data: { $ref: "#/components/schemas/User" }
     ApiResponseUserList:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
-            data:
-              $ref: "#/components/schemas/PaginatedUsersData"
+            data: { $ref: "#/components/schemas/PaginatedUsersData" }
+
+    ApiResponseSingleTeam:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            data: { $ref: "#/components/schemas/Team" }
+    ApiResponseTeamList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            data: { $ref: "#/components/schemas/PaginatedTeamsData" }
 
     ApiResponseRoleList:
       allOf:
@@ -710,10 +1174,7 @@ components:
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
-            data:
-              $ref: "#/components/schemas/PaginatedRolesData"
+            data: { $ref: "#/components/schemas/PaginatedRolesData" }
 
     ApiResponseSingleProject:
       allOf:
@@ -721,20 +1182,14 @@ components:
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
-            data:
-              $ref: "#/components/schemas/Project"
+            data: { $ref: "#/components/schemas/Project" }
     ApiResponseProjectList:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
-            data:
-              $ref: "#/components/schemas/PaginatedProjectsData"
+            data: { $ref: "#/components/schemas/PaginatedProjectsData" }
 
     ApiResponseProjectMemberList:
       allOf:
@@ -742,10 +1197,7 @@ components:
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
-            data:
-              $ref: "#/components/schemas/PaginatedProjectMembersData"
+            data: { $ref: "#/components/schemas/PaginatedProjectMembersData" }
 
     ApiResponseSingleTask:
       allOf:
@@ -753,17 +1205,44 @@ components:
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
-            data:
-              $ref: "#/components/schemas/Task"
+            data: { $ref: "#/components/schemas/Task" }
     ApiResponseTaskList:
       allOf:
         - $ref: "#/components/schemas/ApiResponseBase"
         - type: object
           properties:
             success: { example: true }
-            code: { example: 200 }
-            message: { example: "" }
+            data: { $ref: "#/components/schemas/PaginatedTasksData" }
+
+    ApiResponseSingleComment:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            data: { $ref: "#/components/schemas/Comment" }
+    ApiResponseCommentList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            data: { $ref: "#/components/schemas/PaginatedCommentsData" }
+
+    ApiResponseSingleFile:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            data: { $ref: "#/components/schemas/File" }
+    ApiResponseTaskAttachmentList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
             data:
-              $ref: "#/components/schemas/PaginatedTasksData"
+              type: array
+              items:
+                $ref: "#/components/schemas/TaskAttachment"
