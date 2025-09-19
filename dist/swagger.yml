@@ -1,0 +1,769 @@
+openapi: 3.0.3
+info:
+  title: Project & Task Management API
+  description: API for managing projects, tasks, and users based on the provided schema. It features a standardized response wrapper for all requests.
+  version: 1.0.0
+servers:
+  - url: https://api.yourapp.com/v1
+    description: Production Server
+tags:
+  - name: Projects
+    description: Operations related to projects and project members.
+  - name: Tasks
+    description: Operations for managing tasks within projects.
+  - name: Users & Auth
+    description: User management and authentication.
+  - name: Roles
+    description: Operations for user roles.
+
+# =================================================================
+# Paths (API Endpoints)
+# =================================================================
+paths:
+  # ---------------- USERS & AUTH ----------------
+  /users:
+    get:
+      tags:
+        - Users & Auth
+      summary: List all users (Paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Page number to retrieve.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+          description: Number of users per page.
+      responses:
+        "200":
+          description: A paginated list of users was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserList"
+
+  /users/{userId}:
+    get:
+      tags:
+        - Users & Auth
+      summary: Get a user by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User data was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleUser"
+        "404":
+          description: User not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+
+  # ---------------- ROLES ----------------
+  /roles:
+    get:
+      tags:
+        - Roles
+      summary: List all available roles (Paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Page number to retrieve.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+          description: Number of roles per page.
+      responses:
+        "200":
+          description: A paginated list of roles was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseRoleList"
+
+  # ---------------- PROJECTS ----------------
+  /projects:
+    get:
+      tags:
+        - Projects
+      summary: List all projects (Paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Page number to retrieve.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+          description: Number of projects per page.
+      responses:
+        "200":
+          description: A paginated list of projects was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseProjectList"
+    post:
+      tags:
+        - Projects
+      summary: Create a new project
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "201":
+          description: The project was successfully created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleProject"
+
+  /projects/{projectId}:
+    get:
+      tags:
+        - Projects
+      summary: Get a project by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project data was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleProject"
+        "404":
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+    put:
+      tags:
+        - Projects
+      summary: Update an existing project
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectRequest"
+      responses:
+        "200":
+          description: The project was successfully updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleProject"
+        "404":
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+    delete:
+      tags:
+        - Projects
+      summary: Delete a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The project was successfully deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSuccess"
+        "404":
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+
+  # ---------------- PROJECT MEMBERS ----------------
+  /projects/{projectId}/members:
+    get:
+      tags:
+        - Projects
+      summary: List members of a project (Paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Page number to retrieve.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+          description: Number of members per page.
+      responses:
+        "200":
+          description: A paginated list of project members.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseProjectMemberList"
+    post:
+      tags:
+        - Projects
+      summary: Add a member to a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                UserID:
+                  type: integer
+                RoleInProject:
+                  type: string
+                  example: "Developer"
+      responses:
+        "201":
+          description: Member added successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSuccess"
+
+  # ---------------- TASKS ----------------
+  /tasks:
+    get:
+      tags:
+        - Tasks
+      summary: List all tasks with optional filters (Paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: projectId
+          schema:
+            type: integer
+          description: Filter tasks by a specific project ID.
+        - in: query
+          name: assignedTo
+          schema:
+            type: integer
+          description: Filter tasks by the ID of the assigned user.
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Page number to retrieve.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+          description: Number of tasks per page.
+      responses:
+        "200":
+          description: A paginated list of tasks was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseTaskList"
+    post:
+      tags:
+        - Tasks
+      summary: Create a new task
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+      responses:
+        "201":
+          description: The task was successfully created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleTask"
+
+  /tasks/{taskId}:
+    get:
+      tags:
+        - Tasks
+      summary: Get a task by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task data was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleTask"
+        "404":
+          description: Task not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+    put:
+      tags:
+        - Tasks
+      summary: Update an existing task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+      responses:
+        "200":
+          description: The task was successfully updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseSingleTask"
+        "404":
+          description: Task not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseError"
+
+# =================================================================
+# Components (Reusable Schemas)
+# =================================================================
+components:
+  # ---------------- SECURITY ----------------
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  # ---------------- SCHEMAS ----------------
+  schemas:
+    # --------- BASE MODELS ---------
+    User:
+      type: object
+      properties:
+        UserID:
+          type: integer
+        RoleID:
+          type: integer
+        FullName:
+          type: string
+        Email:
+          type: string
+          format: email
+        Mobile:
+          type: string
+    Role:
+      type: object
+      properties:
+        RoleID:
+          type: integer
+        RoleName:
+          type: string
+    Project:
+      type: object
+      properties:
+        ProjectID:
+          type: integer
+        ProjectName:
+          type: string
+        Description:
+          type: string
+        CreatedByUserID:
+          type: integer
+        StartDate:
+          type: string
+          format: date-time
+        EndDate:
+          type: string
+          format: date-time
+    ProjectMember:
+      type: object
+      properties:
+        UserID:
+          type: integer
+        ProjectID:
+          type: integer
+        RoleInProject:
+          type: string
+    Task:
+      type: object
+      properties:
+        TaskID:
+          type: integer
+        ProjectID:
+          type: integer
+        Title:
+          type: string
+        Description:
+          type: string
+        Status:
+          type: string
+          example: "In-Progress"
+        Priority:
+          type: string
+          example: "High"
+        AssignedToUserID:
+          type: integer
+        CreatedByUserID:
+          type: integer
+        CreationDate:
+          type: string
+          format: date-time
+        DueDate:
+          type: string
+          format: date-time
+        ParentTaskID:
+          type: integer
+          nullable: true
+
+    # --------- REQUEST BODIES ---------
+    CreateProjectRequest:
+      type: object
+      properties:
+        ProjectName:
+          type: string
+        Description:
+          type: string
+        StartDate:
+          type: string
+          format: date-time
+        EndDate:
+          type: string
+          format: date-time
+    UpdateProjectRequest:
+      type: object
+      properties:
+        ProjectName:
+          type: string
+        Description:
+          type: string
+        StartDate:
+          type: string
+          format: date-time
+        EndDate:
+          type: string
+          format: date-time
+    CreateTaskRequest:
+      type: object
+      properties:
+        ProjectID:
+          type: integer
+        Title:
+          type: string
+        Description:
+          type: string
+        Status:
+          type: string
+        Priority:
+          type: string
+        AssignedToUserID:
+          type: integer
+        DueDate:
+          type: string
+          format: date-time
+        ParentTaskID:
+          type: integer
+          nullable: true
+    UpdateTaskRequest:
+      type: object
+      properties:
+        Title:
+          type: string
+        Description:
+          type: string
+        Status:
+          type: string
+        Priority:
+          type: string
+        AssignedToUserID:
+          type: integer
+        DueDate:
+          type: string
+          format: date-time
+        ParentTaskID:
+          type: integer
+          nullable: true
+
+    # --------- COMMON RESPONSE WRAPPER ---------
+    ApiResponseBase:
+      type: object
+      properties:
+        success:
+          type: boolean
+        code:
+          type: integer
+          description: The HTTP status code of the response.
+        message:
+          type: string
+          description: For success, this is empty. For errors, it contains a description.
+    ApiResponseError:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success:
+              example: false
+            code:
+              example: 404
+            message:
+              example: "The requested resource was not found."
+            data:
+              type: object
+              nullable: true
+              example: null
+    ApiResponseSuccess:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success:
+              example: true
+            code:
+              example: 200
+            message:
+              example: ""
+            data:
+              type: object
+              nullable: true
+              example: null
+
+    # --------- PAGINATION SCHEMAS ---------
+    PaginationBase:
+      type: object
+      properties:
+        page:
+          type: integer
+          description: The current page number.
+          example: 1
+        limit:
+          type: integer
+          description: The number of items per page.
+          example: 20
+        total:
+          type: integer
+          description: The total number of items available.
+          example: 150
+    PaginatedUsersData:
+      allOf:
+        - $ref: "#/components/schemas/PaginationBase"
+        - type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/User"
+    PaginatedRolesData:
+      allOf:
+        - $ref: "#/components/schemas/PaginationBase"
+        - type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/Role"
+    PaginatedProjectsData:
+      allOf:
+        - $ref: "#/components/schemas/PaginationBase"
+        - type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/Project"
+    PaginatedProjectMembersData:
+      allOf:
+        - $ref: "#/components/schemas/PaginationBase"
+        - type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/ProjectMember"
+    PaginatedTasksData:
+      allOf:
+        - $ref: "#/components/schemas/PaginationBase"
+        - type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/Task"
+
+    # --------- WRAPPED RESPONSE BODIES ---------
+    ApiResponseSingleUser:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/User"
+    ApiResponseUserList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/PaginatedUsersData"
+
+    ApiResponseRoleList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/PaginatedRolesData"
+
+    ApiResponseSingleProject:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/Project"
+    ApiResponseProjectList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/PaginatedProjectsData"
+
+    ApiResponseProjectMemberList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/PaginatedProjectMembersData"
+
+    ApiResponseSingleTask:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/Task"
+    ApiResponseTaskList:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            success: { example: true }
+            code: { example: 200 }
+            message: { example: "" }
+            data:
+              $ref: "#/components/schemas/PaginatedTasksData"
